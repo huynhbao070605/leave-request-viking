@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đơn xin nghỉ phép</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --primary: #1d6ff2;
+      --primary-soft: #eaf2ff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe3ef;
+      --danger: #d92d20;
+      --success: #067647;
+      --shadow: 0 12px 32px rgba(17, 24, 39, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(920px, calc(100% - 32px));
+      margin: 36px auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 34px 28px 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .hero h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .content {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: #fbfdff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: 22px;
+      color: #0f172a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cfd8e3;
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(29, 111, 242, 0.12);
+    }
+
+    input[readonly] {
+      background: #f6f8fb;
+      color: #475467;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: -4px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      min-width: 170px;
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.success {
+      background: #ecfdf3;
+      color: var(--success);
+      border: 1px solid #abefc6;
+    }
+
+    .status.error {
+      background: #fef3f2;
+      color: var(--danger);
+      border: 1px solid #fecdca;
+    }
+
+    .info-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .info-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .info-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .info-item span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eff8ff;
+      color: #175cd3;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="hero">
+        <h1>ĐƠN XIN NGHỈ PHÉP ONLINE</h1>
+        <p>Nhân viên quét mã QR, điền thông tin và gửi đơn. Hệ thống sẽ ghi vào Google Sheets để quản lý và duyệt.</p>
+      </div>
+
+      <div class="content">
+        <section class="panel">
+          
+          <h2>Thông tin nghỉ phép</h2>
+
+          <form id="leaveForm">
+            <div class="grid">
+              <div class="field">
+                <label for="employeeId">Mã nhân viên</label>
+                <input id="employeeId" name="employeeId" type="text" placeholder="Ví dụ: 3191" required />
+              </div>
+
+              <div class="field">
+                <label for="fullName">Họ và tên</label>
+                <input id="fullName" name="fullName" type="text" placeholder="Nhập họ tên" required />
+              </div>
+
+              <div class="field">
+                <label for="department">Bộ phận</label>
+                <input id="department" name="department" type="text" placeholder="Ví dụ: QC" required />
+              </div>
+
+              <div class="field">
+                <label for="leaveType">Loại nghỉ</label>
+                <select id="leaveType" name="leaveType" required>
+                  <option value="">-- Chọn loại nghỉ --</option>
+                  <option value="Phép năm">Phép năm</option>
+                  <option value="Nghỉ không lương">Nghỉ không lương</option>
+                  <option value="Nghỉ ốm">Nghỉ ốm</option>
+                  <option value="Nghỉ việc riêng">Nghỉ việc riêng</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="startDate">Từ ngày</label>
+                <input id="startDate" name="startDate" type="date" required />
+              </div>
+
+              <div class="field">
+                <label for="endDate">Đến ngày</label>
+                <input id="endDate" name="endDate" type="date" required />
+              </div>
+
+              <div class="field">
+                <label for="leaveDays">Số ngày nghỉ</label>
+                <input id="leaveDays" name="leaveDays" type="number" step="0.5" min="0.5" readonly />
+              </div>
+
+              <div class="field full">
+                <label for="reason">Lý do nghỉ</label>
+                <textarea id="reason" name="reason" placeholder="Nhập lý do nghỉ" required></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="note">Ghi chú thêm</label>
+                <textarea id="note" name="note" placeholder="Không bắt buộc"></textarea>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="btn btn-primary" id="submitBtn" type="submit">Gửi đơn nghỉ</button>
+              <button class="btn btn-secondary" type="button" id="resetBtn">Xóa nội dung</button>
+            </div>
+
+            <div id="statusBox" class="status"></div>
+          </form>
+        </section>
+
+        <aside class="panel">
+          <h2>Hướng dẫn chọn loại nghỉ</h2>
+          <div class="info-list">
+            <div class="info-item">
+              <strong>Phép năm</strong>
+              <span>Khi bạn chọn <b>Phép năm</b>, hệ thống sẽ ghi nhận đây là ngày phép năm để tính vào số phép đã sử dụng.</span>
+            </div>
+            <div class="info-item">
+              <strong>Nghỉ việc hưởng lương</strong>
+              <span>Dùng cho các trường hợp như ma chay, cưới hỏi hoặc các trường hợp nghỉ vẫn hưởng lương theo quy định công ty.</span>
+            </div>
+            <div class="info-item">
+              <strong>Nghỉ ốm</strong>
+              <span>Chọn khi nghỉ do bệnh. Nếu công ty cần, bạn có thể bổ sung giấy tờ liên quan ở bước xử lý sau.</span>
+            </div>
+            <div class="info-item">
+              <strong>Nghỉ việc không hưởng lương</strong>
+              <span>Chọn khi bạn xin nghỉ nhưng không tính vào phép năm và không hưởng lương.</span>
+            </div>
+            <div class="info-item">
+              <strong>Lý do nghỉ</strong>
+              <span>Ghi rõ lý do để chuyền trưởng hoặc bộ phận quản lý dễ xác nhận đơn nghỉ.</span>
+            </div>
+            <div class="info-item">
+              <strong>Số ngày nghỉ</strong>
+              <span>Hệ thống tự tính từ <b>Từ ngày</b> đến <b>Đến ngày</b>. Sau này dữ liệu có thể được quy đổi về cách ghi nội bộ của công ty nếu cần.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    const form = document.getElementById('leaveForm');
+    const employeeIdInput = document.getElementById('employeeId');
+        const fullNameInput = document.getElementById('fullName');
+    const departmentInput = document.getElementById('department');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const leaveDaysInput = document.getElementById('leaveDays');
+    const statusBox = document.getElementById('statusBox');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name) || '';
+    }
+
+    function showStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = 'status show ' + type;
+    }
+
+    function clearStatus() {
+      statusBox.textContent = '';
+      statusBox.className = 'status';
+    }
+
+    function calculateLeaveDays() {
+      const start = startDateInput.value;
+      const end = endDateInput.value;
+
+      if (!start || !end) {
+        leaveDaysInput.value = '';
+        return;
+      }
+
+      const startDate = new Date(start + 'T00:00:00');
+      const endDate = new Date(end + 'T00:00:00');
+
+      if (endDate < startDate) {
+        leaveDaysInput.value = '';
+        return;
+      }
+
+      const diffTime = endDate.getTime() - startDate.getTime();
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      leaveDaysInput.value = diffDays;
+    }
+
+    function fillFromUrl() {
+      const id = getQueryParam('id');      const name = getQueryParam('name');
+      const dept = getQueryParam('dept');
+
+      if (id) employeeIdInput.value = id;      if (name) fullNameInput.value = decodeURIComponent(name);
+      if (dept) departmentInput.value = decodeURIComponent(dept);
+    }
+
+    async function submitForm(event) {
+      event.preventDefault();
+      clearStatus();
+
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PASTE_YOUR')) {
+        showStatus('Bạn chưa gắn URL của Google Apps Script Web App vào file index.html.', 'error');
+        return;
+      }
+
+      const start = startDateInput.value;
+      const end = endDateInput.value;
+      if (new Date(end) < new Date(start)) {
+        showStatus('Ngày kết thúc không được nhỏ hơn ngày bắt đầu.', 'error');
+        return;
+      }
+
+      const payload = {
+        employeeId: employeeIdInput.value.trim(),        fullName: fullNameInput.value.trim(),
+        department: departmentInput.value.trim(),
+        leaveType: document.getElementById('leaveType').value,
+        startDate: start,
+        endDate: end,
+        leaveDays: leaveDaysInput.value,
+        reason: document.getElementById('reason').value.trim(),
+        note: document.getElementById('note').value.trim(),
+        source: 'GitHub Pages'
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang gửi...';
+
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const resultText = await response.text();
+        let result;
+
+        try {
+          result = JSON.parse(resultText);
+        } catch (parseError) {
+          throw new Error('Phản hồi từ server không hợp lệ: ' + resultText);
+        }
+
+        if (!result.success) {
+          throw new Error(result.message || 'Không thể gửi đơn nghỉ.');
+        }
+
+        showStatus('Gửi đơn thành công. Mã yêu cầu: ' + (result.requestId || 'N/A'), 'success');
+        form.reset();
+        fillFromUrl();
+        leaveDaysInput.value = '';
+      } catch (error) {
+        showStatus(error.message || 'Có lỗi xảy ra khi gửi đơn.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Gửi đơn nghỉ';
+      }
+    }
+
+    startDateInput.addEventListener('change', calculateLeaveDays);
+    endDateInput.addEventListener('change', calculateLeaveDays);
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      clearStatus();
+      fillFromUrl();
+      leaveDaysInput.value = '';
+    });
+    form.addEventListener('submit', submitForm);
+
+    fillFromUrl();
+  </script>
+</body>
+</html>
