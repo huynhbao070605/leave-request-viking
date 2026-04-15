@@ -205,6 +205,32 @@
       border: 1px solid #abefc6;
     }
 
+      .hidden {
+        display: none;
+      }
+      
+      .leave-balance {
+        margin-top: 8px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.5;
+        background: #eff8ff;
+        color: #175cd3;
+        border: 1px solid #b2ddff;
+      }
+      
+      .leave-balance.warning {
+        background: #fff4ed;
+        color: #c4320a;
+        border: 1px solid #fdb022;
+      }
+      
+      .leave-balance.error {
+        background: #fef3f2;
+        color: #d92d20;
+        border: 1px solid #fecdca;
+      }
     .status.error {
       background: #fef3f2;
       color: var(--danger);
@@ -300,6 +326,8 @@
                   <option value="Nghỉ việc riêng">Nghỉ việc riêng</option>
                   <option value="Khác">Khác</option>
                 </select>
+              
+                <div id="annualLeaveInfo" class="leave-balance hidden"></div>
               </div>
 
               <div class="field">
@@ -384,6 +412,12 @@
     const submitBtn = document.getElementById('submitBtn');
     const resetBtn = document.getElementById('resetBtn');
 
+    const leaveTypeSelect = document.getElementById('leaveType');
+    const annualLeaveInfo = document.getElementById('annualLeaveInfo');
+    
+    let currentRemainingAnnualLeave = null;
+    let currentAnnualLeaveEntitled = null;
+    let currentAnnualLeaveUsed = null;
     function getQueryParam(name) {
       const params = new URLSearchParams(window.location.search);
       return params.get(name) || '';
@@ -402,23 +436,27 @@
     function calculateLeaveDays() {
       const start = startDateInput.value;
       const end = endDateInput.value;
-
+    
       if (!start || !end) {
         leaveDaysInput.value = '';
+        renderAnnualLeaveInfo();
         return;
       }
-
+    
       const startDate = new Date(start + 'T00:00:00');
       const endDate = new Date(end + 'T00:00:00');
-
+    
       if (endDate < startDate) {
         leaveDaysInput.value = '';
+        renderAnnualLeaveInfo();
         return;
       }
-
+    
       const diffTime = endDate.getTime() - startDate.getTime();
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
       leaveDaysInput.value = diffDays;
+    
+      renderAnnualLeaveInfo();
     }
 
     function fillFromUrl() {
@@ -428,7 +466,125 @@
       if (id) employeeIdInput.value = id;      if (name) fullNameInput.value = decodeURIComponent(name);
       if (dept) departmentInput.value = decodeURIComponent(dept);
     }
-
+    function hideAnnualLeaveInfo() {
+      annualLeaveInfo.className = 'leave-balance hidden';
+      annualLeaveInfo.innerHTML = '';
+      currentRemainingAnnualLeave = null;
+      currentAnnualLeaveEntitled = null;
+      currentAnnualLeaveUsed = null;
+    }
+    
+    function renderAnnualLeaveInfo() {
+      if (currentRemainingAnnualLeave === null) {
+        hideAnnualLeaveInfo();
+        return;
+      }
+    
+      const requestedDays = Number(leaveDaysInput.value || 0);
+    
+      let html =
+        'Phép năm còn lại: <b>' + currentRemainingAnnualLeave + '</b> ngày' +
+        '<br>Tổng phép năm: <b>' + currentAnnualLeaveEntitled + '</b> ngày' +
+        '<br>Đã sử dụng: <b>' + currentAnnualLeaveUsed + '</b> ngày';
+    
+      if (currentRemainingAnnualLeave <= 0) {
+        annualLeaveInfo.className = 'leave-balance warning';
+        html += '<br><b>Nhân viên này đã hết phép năm. Vui lòng chọn loại nghỉ khác.</b>';
+      } else if (requestedDays > 0 && requestedDays > currentRemainingAnnualLeave) {
+        annualLeaveInfo.className = 'leave-balance warning';
+        html += '<br><b>Đơn này đang xin ' + requestedDays + ' ngày, vượt quá số phép năm còn lại.</b>';
+      } else {
+        annualLeaveInfo.className = 'leave-balance';
+      }
+    
+      annualLeaveInfo.innerHTML = html;
+      annualLeaveInfo.classList.remove('hidden');
+    }
+    
+    async function fetchAnnualLeaveInfo() {
+      const employeeId = employeeIdInput.value.trim();
+    
+      if (!employeeId) {
+        hideAnnualLeaveInfo();
+        return;
+      }
+    
+      try {
+        const response = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: 'getEmployeeLeaveInfo',
+            employeeId: employeeId
+          })
+        });
+    
+        const resultText = await response.text();
+        const result = JSON.parse(resultText);
+    
+        if (!result.success) {
+          throw new Error(result.message || 'Không lấy được thông tin phép năm.');
+        }
+    
+        currentRemainingAnnualLeave = Number(result.remainingAnnualLeave || 0);
+        currentAnnualLeaveEntitled = Number(result.annualLeaveEntitled || 0);
+        currentAnnualLeaveUsed = Number(result.approvedAnnualLeaveDays || 0);
+    
+        if (!fullNameInput.value.trim() && result.employee && result.employee.fullName) {
+          fullNameInput.value = result.employee.fullName;
+        }
+    
+        if (!departmentInput.value.trim() && result.employee && result.employee.department) {
+          departmentInput.value = result.employee.department;
+        }
+    
+        renderAnnualLeaveInfo();
+      } catch (error) {
+        annualLeaveInfo.className = 'leave-balance error';
+        annualLeaveInfo.innerHTML = error.message || 'Không lấy được thông tin phép năm.';
+        annualLeaveInfo.classList.remove('hidden');
+        currentRemainingAnnualLeave = null;
+      }
+    }
+    
+    async function updateAnnualLeaveSection() {
+      if (leaveTypeSelect.value !== 'Phép năm') {
+        hideAnnualLeaveInfo();
+        return;
+      }
+    
+      await fetchAnnualLeaveInfo();
+    }
+    
+    function validateAnnualLeaveBeforeSubmit() {
+      if (leaveTypeSelect.value !== 'Phép năm') {
+        return true;
+      }
+    
+      const requestedDays = Number(leaveDaysInput.value || 0);
+    
+      if (currentRemainingAnnualLeave === null) {
+        showStatus('Chưa lấy được số phép năm còn lại. Vui lòng kiểm tra mã nhân viên.', 'error');
+        return false;
+      }
+    
+      if (currentRemainingAnnualLeave <= 0) {
+        showStatus('Nhân viên này đã hết phép năm. Vui lòng chọn loại nghỉ khác.', 'error');
+        return false;
+      }
+    
+      if (requestedDays > currentRemainingAnnualLeave) {
+        showStatus(
+          'Số ngày nghỉ (' + requestedDays + ') vượt quá phép năm còn lại (' + currentRemainingAnnualLeave + '). Vui lòng chọn loại nghỉ khác hoặc giảm số ngày nghỉ.',
+          'error'
+        );
+        return false;
+      }
+    
+      return true;
+    }
     async function submitForm(event) {
       event.preventDefault();
       clearStatus();
@@ -444,7 +600,9 @@
         showStatus('Ngày kết thúc không được nhỏ hơn ngày bắt đầu.', 'error');
         return;
       }
-
+      if (!validateAnnualLeaveBeforeSubmit()) {
+        return;
+      }
       const payload = {
         employeeId: employeeIdInput.value.trim(),        fullName: fullNameInput.value.trim(),
         department: departmentInput.value.trim(),
@@ -496,14 +654,34 @@
 
     startDateInput.addEventListener('change', calculateLeaveDays);
     endDateInput.addEventListener('change', calculateLeaveDays);
+    
+    leaveTypeSelect.addEventListener('change', async () => {
+      clearStatus();
+      await updateAnnualLeaveSection();
+    });
+    
+    employeeIdInput.addEventListener('change', async () => {
+      if (leaveTypeSelect.value === 'Phép năm') {
+        await updateAnnualLeaveSection();
+      }
+    });
+    
+    employeeIdInput.addEventListener('blur', async () => {
+      if (leaveTypeSelect.value === 'Phép năm') {
+        await updateAnnualLeaveSection();
+      }
+    });
+    
     resetBtn.addEventListener('click', () => {
       form.reset();
       clearStatus();
       fillFromUrl();
       leaveDaysInput.value = '';
+      hideAnnualLeaveInfo();
     });
+    
     form.addEventListener('submit', submitForm);
-
+    
     fillFromUrl();
   </script>
 </body>
